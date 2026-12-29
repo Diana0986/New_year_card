@@ -164,6 +164,62 @@
     100%{transform:translateY(-110vh) scale(1.4) rotate(15deg);opacity:0}
   }
   .footer-note{position:fixed;bottom:14px;left:0;right:0;text-align:center;font-size:11px;letter-spacing:.3em;color:#6d5f4f;text-transform:uppercase;z-index:6;text-shadow:0 1px 8px rgba(0,0,0,.95)}
+  /* little chest */
+  .chest-block{width:100%;max-width:420px;margin-top:-6px;display:flex;flex-direction:column;align-items:center;gap:10px;animation:glowUp 2.4s 1s ease forwards;opacity:0}
+  .chest-block .chest-click{background:none;border:0;padding:0;cursor:pointer;display:block;position:relative;filter:drop-shadow(0 10px 14px rgba(0,0,0,.55))}
+  .chest-block .chest{width:170px;height:auto;display:block;transition:transform .25s}
+  .chest-block .chest-click:hover .chest{transform:translateY(-3px) scale(1.03)}
+  .chest-block .chest-label{font-size:12px;letter-spacing:.28em;text-transform:uppercase;color:var(--gold);text-shadow:0 1px 8px rgba(0,0,0,.9)}
+  .chest-block .chest-click:hover .chest-label{color:#fff}
+  .chest-block .chest-label::after{content:"";display:inline-block;width:6px;height:6px;border-radius:50%;background:var(--gold);margin-left:8px;vertical-align:middle;animation:blink 1.4s ease-in-out infinite}
+  @keyframes blink{0%,100%{opacity:.25}50%{opacity:1}}
+
+  .chest{stroke-linejoin:round;stroke-linecap:round}
+  .chest .lid{transform-origin:10px 38px;transform-box:view-box;transition:transform .9s cubic-bezier(.3,1.5,.5,1)}
+  .chest.open .lid{transform:rotate(-58deg)}
+  .chest .inner{opacity:0;transition:opacity .5s ease .35s}
+  .chest.open .inner{opacity:1}
+  .chest .glowlight{opacity:0;transition:opacity .7s ease .3s}
+  .chest.open .glowlight{opacity:1;animation:chestPulse 2.4s ease-in-out infinite .9s}
+  @keyframes chestPulse{0%,100%{opacity:.55}50%{opacity:1}}
+  .chest .sparkle{opacity:0}
+  .chest.open .sparkle{animation:twinkle 1.8s ease-in-out infinite}
+  .chest.open .sparkle.s2{animation-delay:.5s}
+  .chest.open .sparkle.s3{animation-delay:1s}
+  @keyframes twinkle{0%,100%{opacity:0;transform:scale(.4)}50%{opacity:1;transform:scale(1.2)}}
+
+  .chest-years{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;min-height:40px}
+  .chest-years .year{
+    font-size:19px;letter-spacing:.05em;color:#fff;padding:6px 12px;border-radius:999px;
+    border:1px solid rgba(232,200,116,.5);background:rgba(20,83,45,.35);
+    display:inline-flex;align-items:center;gap:6px;
+    opacity:0;transform:translateY(-6px);transition:opacity .6s ease,transform .6s ease;
+  }
+  .chest-years .year.in{opacity:1;transform:none}
+  .chest-years .year i{font-size:14px;color:var(--gold);font-style:normal}
+  .chest-years .year.new{
+    background:linear-gradient(135deg,#c2410c,#b91c1c);border-color:rgba(255,210,120,.95);
+    box-shadow:0 0 22px rgba(232,200,116,.55);font-weight:700;
+  }
+  .chest-years .year.new.in{animation:newYearPop .8s cubic-bezier(.2,1.6,.4,1)}
+  @keyframes newYearPop{0%{transform:scale(.2) rotate(-14deg)}60%{transform:scale(1.25) rotate(4deg)}100%{transform:scale(1)}}
+
+  .flying-year{
+    position:fixed;left:0;top:0;z-index:8;pointer-events:none;font-size:30px;font-weight:700;
+    color:#ffd98a;text-shadow:0 0 18px rgba(255,190,90,.95),0 0 36px rgba(255,120,60,.7);
+    white-space:nowrap;
+  }
+  @keyframes flyIn{
+    0%{transform:translate(var(--sx),var(--sy)) scale(.4) rotate(-18deg);opacity:0}
+    18%{opacity:1}
+    70%{transform:translate(calc(var(--ex)*.7),calc(var(--ey)*.55 - 70px)) scale(1.15) rotate(6deg);opacity:1}
+    100%{transform:translate(var(--ex),var(--ey)) scale(.35) rotate(0deg);opacity:0}
+  }
+  .chest-pop{
+    position:fixed;z-index:9;pointer-events:none;font-size:18px;color:#ffe08a;
+    animation:chestPop .9s ease-out forwards;
+  }
+  @keyframes chestPop{0%{transform:translate(-50%,-50%) scale(.4);opacity:1}100%{transform:translate(calc(-50% + var(--dx)),calc(-50% + var(--dy))) scale(1.3);opacity:0}}
 </style>
 </head>
 <body>
@@ -216,6 +272,74 @@
       <div class="big">Я забираю тебя<br>в новый 2027 год</div>
       <div class="hearts-line" style="font-size:40px"><span>♥</span><span>♥</span><span>♥</span></div>
       <div class="cute">твоя ведьмочка</div>
+
+      <div class="chest-block" id="chestBlock">
+        <button class="chest-click" id="chestBtn" type="button" aria-label="Открыть сундучок">
+          <svg class="chest" id="chest" viewBox="0 0 200 180" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+            <defs>
+              <linearGradient id="lidGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#a83232"/>
+                <stop offset="1" stop-color="#6b1414"/>
+              </linearGradient>
+              <linearGradient id="bodyGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#8c2424"/>
+                <stop offset="1" stop-color="#4f0d0d"/>
+              </linearGradient>
+              <linearGradient id="goldGrad" x1="0" y1="0" x2="1" y2="1">
+                <stop offset="0" stop-color="#ffe6a3"/>
+                <stop offset=".5" stop-color="#e8c874"/>
+                <stop offset="1" stop-color="#b98a2e"/>
+              </linearGradient>
+              <linearGradient id="innerGrad" x1="0" y1="0" x2="0" y2="1">
+                <stop offset="0" stop-color="#f6d98a"/>
+                <stop offset="1" stop-color="#a06a1e"/>
+              </linearGradient>
+              <radialGradient id="lightGrad" cx=".5" cy="1" r="1">
+                <stop offset="0" stop-color="#ffe9a8" stop-opacity=".95"/>
+                <stop offset="1" stop-color="#ffe9a8" stop-opacity="0"/>
+              </radialGradient>
+            </defs>
+
+            <!-- glow behind open chest -->
+            <ellipse class="glowlight" cx="100" cy="78" rx="86" ry="70" fill="url(#lightGrad)"/>
+
+            <!-- chest inner (visible when lid opens) -->
+            <g class="inner">
+              <rect x="24" y="86" width="152" height="48" rx="4" fill="url(#innerGrad)"/>
+              <rect x="24" y="86" width="152" height="10" fill="#5a3a0e" opacity=".55"/>
+              <text x="100" y="123" text-anchor="middle" font-size="35" font-weight="700" fill="#5a1a0a" font-family="Georgia,serif">?</text>
+            </g>
+
+            <!-- chest body -->
+            <rect x="18" y="88" width="164" height="78" rx="10" fill="url(#bodyGrad)" stroke="#2a0808" stroke-width="3"/>
+            <rect x="18" y="88" width="164" height="78" rx="10" fill="none" stroke="url(#goldGrad)" stroke-width="2.5" opacity=".9"/>
+            <rect x="26" y="98" width="148" height="60" rx="6" fill="none" stroke="#e8c874" stroke-width="1.5" stroke-dasharray="5 4" opacity=".55"/>
+            <!-- corner studs -->
+            <circle cx="32" cy="102" r="3.2" fill="url(#goldGrad)"/>
+            <circle cx="168" cy="102" r="3.2" fill="url(#goldGrad)"/>
+            <circle cx="32" cy="152" r="3.2" fill="url(#goldGrad)"/>
+            <circle cx="168" cy="152" r="3.2" fill="url(#goldGrad)"/>
+            <!-- lock plate -->
+            <rect x="86" y="82" width="28" height="30" rx="5" fill="url(#goldGrad)" stroke="#6b4a12" stroke-width="2"/>
+            <circle cx="100" cy="94" r="4.2" fill="#3d0a0a"/>
+            <rect x="98" y="95" width="4" height="9" rx="2" fill="#3d0a0a"/>
+
+            <!-- chest lid -->
+            <g class="lid">
+              <path d="M14 90 Q16 52 54 42 Q100 30 146 42 Q184 52 186 90 Z" fill="url(#lidGrad)" stroke="#2a0808" stroke-width="3"/>
+              <path d="M28 86 Q32 60 60 51 Q100 41 140 51 Q168 60 172 86" fill="none" stroke="#e8c874" stroke-width="2.2" opacity=".7"/>
+              <rect x="14" y="84" width="172" height="9" rx="4" fill="url(#goldGrad)" stroke="#6b4a12" stroke-width="1.6"/>
+              <rect x="92" y="44" width="16" height="46" rx="3" fill="url(#goldGrad)" opacity=".85" stroke="#6b4a12" stroke-width="1.4"/>
+              <!-- sparkles that appear when opened -->
+              <path class="sparkle s1" d="M60 26 l4 9 9 4 -9 4 -4 9 -4 -9 -9 -4 9 -4z" fill="#ffe9a8"/>
+              <path class="sparkle s2" d="M142 22 l3 7 7 3 -7 3 -3 7 -3 -7 -7 -3 7 -3z" fill="#ffe9a8"/>
+              <path class="sparkle s3" d="M104 16 l2.5 6 6 2.5 -6 2.5 -2.5 6 -2.5 -6 -6 -2.5 6 -2.5z" fill="#fff"/>
+            </g>
+          </svg>
+        </button>
+        <div class="chest-label" id="chestLabel">нажми на сундучок</div>
+        <div class="chest-years" id="chestYears" aria-live="polite"></div>
+      </div>
     </section>
   </div>
 
@@ -284,6 +408,86 @@
       }, i * 140);
     }
   });
+
+  // little chest with years
+  const chest = document.getElementById('chest');
+  const chestBtn = document.getElementById('chestBtn');
+  const chestLabel = document.getElementById('chestLabel');
+  const chestYears = document.getElementById('chestYears');
+  let chestOpened = false;
+
+  function chestMouth(){
+    const r = chest.getBoundingClientRect();
+    return { x: r.left + r.width * .5, y: r.top + r.height * (92 / 180) };
+  }
+
+  function addYear(label, isNew, delay){
+    setTimeout(() => {
+      const el = document.createElement('span');
+      el.className = 'year' + (isNew ? ' new' : '');
+      el.innerHTML = '<i>✦</i>' + label;
+      chestYears.appendChild(el);
+      requestAnimationFrame(() => requestAnimationFrame(() => el.classList.add('in')));
+    }, delay);
+  }
+
+  function burstFromChest(px, py){
+    for (let i = 0; i < 14; i++) {
+      const p = document.createElement('span');
+      p.className = 'chest-pop';
+      p.textContent = ['✦','✧','♥','★'][i % 4];
+      const a = Math.random() * Math.PI * 2;
+      const d = 40 + Math.random() * 60;
+      p.style.left = px + 'px';
+      p.style.top = py + 'px';
+      p.style.setProperty('--dx', Math.cos(a) * d + 'px');
+      p.style.setProperty('--dy', (Math.sin(a) * d - 30) + 'px');
+      p.style.color = i % 2 ? '#ffe08a' : '#ff9ab5';
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 1000);
+    }
+  }
+
+  function flyYearInto(label, onLand){
+    const startX = window.innerWidth / 2;
+    const startY = -50;
+    const f = document.createElement('div');
+    f.className = 'flying-year';
+    f.textContent = label;
+    f.style.animation = 'flyIn 1.5s cubic-bezier(.35,.05,.3,1) forwards';
+    document.body.appendChild(f);
+    const fw = f.offsetWidth || 70, fh = f.offsetHeight || 32;
+    f.style.setProperty('--sx', (startX - fw / 2) + 'px');
+    f.style.setProperty('--sy', (startY - fh / 2) + 'px');
+    const place = () => {
+      const m = chestMouth();
+      f.style.setProperty('--sx', (startX - fw / 2) + 'px');
+      f.style.setProperty('--sy', (startY - fh / 2) + 'px');
+      f.style.setProperty('--ex', (m.x - fw / 2) + 'px');
+      f.style.setProperty('--ey', (m.y - fh / 2) + 'px');
+    };
+    place();
+    setTimeout(() => {
+      const m = chestMouth();
+      burstFromChest(m.x, m.y);
+      if (onLand) onLand();
+    }, 1350);
+    setTimeout(() => f.remove(), 1650);
+  }
+
+  chestBtn.addEventListener('click', () => {
+    if (chestOpened) return;
+    chestOpened = true;
+    chestBtn.disabled = true;
+    chest.classList.add('open');
+    setTimeout(() => { chestLabel.textContent = 'у нас уже есть'; }, 700);
+    setTimeout(() => addYear('2025', false, 0), 2300);
+    setTimeout(() => addYear('2026', false, 450), 2300);
+    setTimeout(() => {
+      flyYearInto('2027', () => addYear('2027', true, 0));
+    }, 3300);
+  });
 </script>
 </body>
 </html>
+
